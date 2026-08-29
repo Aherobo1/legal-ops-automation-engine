@@ -1,0 +1,442 @@
+{
+    "name": "Phase 1 - Clio to WiseTime Tag Automation",
+    "flow": [
+        {
+            "id": 1,
+            "module": "clio-manage:watchMatters",
+            "version": 1,
+            "parameters": {
+                "__IMTHOOK__": 1795402
+            },
+            "mapper": {},
+            "metadata": {
+                "designer": {
+                    "x": 0,
+                    "y": 0
+                },
+                "restore": {
+                    "parameters": {
+                        "__IMTHOOK__": {
+                            "data": {
+                                "editable": "false"
+                            },
+                            "label": "My Watch Matters webhook"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTHOOK__",
+                        "type": "hook:clio-manage5",
+                        "label": "Webhook",
+                        "required": true
+                    }
+                ]
+            }
+        },
+        {
+            "id": 2,
+            "module": "openai-gpt-3:CreateCompletion",
+            "version": 1,
+            "parameters": {
+                "__IMTCONN__": 7110965
+            },
+            "mapper": {
+                "model": "gpt-4o-mini",
+                "top_p": "1",
+                "select": "chat",
+                "messages": [
+                    {
+                        "role": "system",
+                        "content": "You are a legal assistant for a law firm. Analyze the matter information and generate WiseTime tags for time tracking.\n\nReturn a JSON object with:\n1. \"practice_area\": A 1-sentence summary of the legal practice area (e.g., \"Family Law - Divorce Proceeding\")\n2. \"tags\": An array of strings that should be used as WiseTime tags for this matter. Include:\n   - The matter/case name\n   - The client name\n   - Key identifying terms from the matter description\n   - Practice area keywords\n\nExample output:\n{\n  \"practice_area\": \"Real Estate Law - Commercial Property Transaction\",\n  \"tags\": [\"Smith Property Deal\", \"John Smith\", \"commercial real estate\", \"property acquisition\"]\n}\n\nReturn ONLY valid JSON, no other text."
+                    },
+                    {
+                        "role": "user",
+                        "content": "Matter Name: {{1.data.description}}\nClient Name: {{1.data.client.name}}\nMatter ID: {{1.data.id}}",
+                        "imageDetail": "auto"
+                    }
+                ],
+                "max_tokens": "500",
+                "temperature": "0.3",
+                "n_completions": "1",
+                "response_format": "json_object"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 300,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "model": {
+                            "mode": "chose",
+                            "label": "gpt-4o-mini"
+                        },
+                        "select": {
+                            "label": "Create a Chat Completion (GPT and o1 models)"
+                        },
+                        "messages": {
+                            "mode": "chose",
+                            "items": [
+                                {
+                                    "role": {
+                                        "mode": "chose",
+                                        "label": "Developer / System"
+                                    }
+                                },
+                                {
+                                    "role": {
+                                        "mode": "chose",
+                                        "label": "User"
+                                    }
+                                }
+                            ]
+                        },
+                        "response_format": {
+                            "mode": "chose",
+                            "label": "JSON Object"
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "openai-gpt-3"
+                            },
+                            "label": "My AI Lawyer"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:openai-gpt-3",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ]
+            }
+        },
+        {
+            "id": 3,
+            "module": "airtable:ActionCreateRecord",
+            "version": 3,
+            "parameters": {
+                "__IMTCONN__": 7110506
+            },
+            "mapper": {
+                "base": "appDYKixvQXvSMp1w",
+                "table": "tblIvd8H2WFE7IO7A",
+                "record": {
+                    "fld7ZH5XvesB5ImmG": "{{1.data.description}}",
+                    "fldz4H4Q9Kimt2ZjA": "{{1.data.id}}",
+                    "fldwKL6qZcXCNAvLv": "{{1.data.client.name}}",
+                    "fld6wO9O96xwVuQ7z": "{{2.choices[1].message.content}}",
+                    "fldCHJvZ0Zi1dNzxn": "{{1.data.client.name}} - {{1.data.description}}"
+                },
+                "typecast": false,
+                "useColumnId": false
+            },
+            "metadata": {
+                "designer": {
+                    "x": 600,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "base": {
+                            "label": "Legal Automation Hub"
+                        },
+                        "table": {
+                            "label": "Table 1",
+                            "nested": [
+                                {
+                                    "name": "record",
+                                    "spec": [
+                                        {
+                                            "name": "fld7ZH5XvesB5ImmG",
+                                            "type": "text",
+                                            "label": "Matter Name"
+                                        },
+                                        {
+                                            "name": "fldz4H4Q9Kimt2ZjA",
+                                            "type": "number",
+                                            "label": "Matter ID"
+                                        },
+                                        {
+                                            "name": "fldwKL6qZcXCNAvLv",
+                                            "type": "text",
+                                            "label": "Client Name"
+                                        },
+                                        {
+                                            "name": "fld6wO9O96xwVuQ7z",
+                                            "type": "text",
+                                            "label": "AI Analysis",
+                                            "multiline": true
+                                        },
+                                        {
+                                            "name": "fldCHJvZ0Zi1dNzxn",
+                                            "type": "text",
+                                            "label": "WiseTime Tag"
+                                        }
+                                    ],
+                                    "type": "collection",
+                                    "label": "Record"
+                                }
+                            ]
+                        },
+                        "typecast": {
+                            "mode": "chose"
+                        },
+                        "useColumnId": {
+                            "mode": "chose"
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "airtable3"
+                            },
+                            "label": "My Legal Data (User ID: usrUXrnwTjd0qtn0T)"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:airtable3,airtable2",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ]
+            }
+        },
+        {
+            "id": 4,
+            "module": "http:MakeRequest",
+            "version": 4,
+            "parameters": {
+                "tlsType": "",
+                "proxyKeychain": "",
+                "authenticationType": "noAuth"
+            },
+            "mapper": {
+                "url": "https://wisetime.com/connect/api/tag",
+                "method": "post",
+                "headers": [
+                    {
+                        "name": "x-api-key",
+                        "value": "REDACTED_WISETIME_API_KEY"
+                    },
+                    {
+                        "name": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "contentType": "json",
+                "inputMethod": "jsonString",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": true,
+                "stopOnHttpError": false,
+                "jsonStringBodyContent": "{\n  \"name\": \"{{1.data.client.name}} - {{1.data.description}}\",\n  \"description\": \"Matter ID: {{1.data.id}} | Auto-created from Clio\",\n  \"externalId\": \"clio-matter-{{1.data.id}}\"\n}",
+                "requestCompressedContent": true
+            },
+            "metadata": {
+                "designer": {
+                    "x": 900,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "method": {
+                            "mode": "chose",
+                            "label": "POST"
+                        },
+                        "headers": {
+                            "mode": "chose",
+                            "items": [
+                                null,
+                                null
+                            ]
+                        },
+                        "contentType": {
+                            "label": "application/json"
+                        },
+                        "inputMethod": {
+                            "label": "JSON string"
+                        },
+                        "shareCookies": {
+                            "mode": "chose"
+                        },
+                        "parseResponse": {
+                            "mode": "chose"
+                        },
+                        "allowRedirects": {
+                            "mode": "chose"
+                        },
+                        "stopOnHttpError": {
+                            "mode": "chose"
+                        },
+                        "requestCompressedContent": {
+                            "mode": "chose"
+                        }
+                    },
+                    "parameters": {
+                        "tlsType": {
+                            "label": "Empty"
+                        },
+                        "proxyKeychain": {
+                            "label": "Choose a key"
+                        },
+                        "authenticationType": {
+                            "label": "No authentication"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "authenticationType",
+                        "type": "select",
+                        "label": "Authentication type",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "noAuth",
+                                "apiKey",
+                                "basicAuth",
+                                "oAuth"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "tlsType",
+                        "type": "select",
+                        "label": "Transport layer security (TLS)",
+                        "validate": {
+                            "enum": [
+                                "mTls",
+                                "tls"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "proxyKeychain",
+                        "type": "keychain:proxy",
+                        "label": "Proxy"
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "url",
+                        "type": "url",
+                        "label": "URL",
+                        "required": true
+                    },
+                    {
+                        "name": "method",
+                        "type": "select",
+                        "label": "Method",
+                        "required": true
+                    },
+                    {
+                        "name": "headers",
+                        "type": "array",
+                        "label": "Headers"
+                    },
+                    {
+                        "name": "contentType",
+                        "type": "select",
+                        "label": "Body content type"
+                    },
+                    {
+                        "name": "parseResponse",
+                        "type": "boolean",
+                        "label": "Parse response",
+                        "required": true
+                    },
+                    {
+                        "name": "stopOnHttpError",
+                        "type": "boolean",
+                        "label": "Return error if HTTP request fails",
+                        "required": true
+                    },
+                    {
+                        "name": "allowRedirects",
+                        "type": "boolean",
+                        "label": "Allow redirects",
+                        "required": true
+                    },
+                    {
+                        "name": "shareCookies",
+                        "type": "boolean",
+                        "label": "Share cookies with other HTTP modules",
+                        "required": true
+                    },
+                    {
+                        "name": "requestCompressedContent",
+                        "type": "boolean",
+                        "label": "Request compressed content",
+                        "required": true
+                    },
+                    {
+                        "name": "inputMethod",
+                        "type": "select",
+                        "label": "Body input method",
+                        "required": true
+                    },
+                    {
+                        "name": "jsonStringBodyContent",
+                        "type": "text",
+                        "label": "Body content",
+                        "required": true
+                    }
+                ],
+                "interface": [
+                    {
+                        "name": "data",
+                        "type": "any",
+                        "label": "Data"
+                    },
+                    {
+                        "name": "statusCode",
+                        "type": "number",
+                        "label": "Status Code"
+                    },
+                    {
+                        "name": "headers",
+                        "type": "collection",
+                        "label": "Headers"
+                    }
+                ]
+            }
+        }
+    ],
+    "metadata": {
+        "instant": true,
+        "version": 1,
+        "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "slots": null,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false,
+            "freshVariables": false
+        },
+        "designer": {
+            "orphans": []
+        },
+        "zone": "us2.make.com",
+        "notes": [
+            {
+                "id": 1,
+                "text": "PHASE 1 ARCHITECTURE:\n\n1. CLIO (Trigger) - Watches for new matters\n2. OPENAI - Analyzes matter & generates tags\n3. AIRTABLE - Stores matter data & tags\n4. WISETIME - Creates tags for time tracking\n\nFlow: Clio → AI → Airtable → WiseTime"
+            }
+        ]
+    }
+}

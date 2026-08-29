@@ -1,0 +1,407 @@
+{
+    "name": "Phase 1 - Clio to WiseTime Tag Automation (FIXED)",
+    "flow": [
+        {
+            "id": 1,
+            "module": "clio-manage:watchMatters",
+            "version": 1,
+            "parameters": {
+                "__IMTHOOK__": 1858285
+            },
+            "mapper": {},
+            "metadata": {
+                "designer": { "x": -90, "y": 0 },
+                "restore": {
+                    "parameters": {
+                        "__IMTHOOK__": {
+                            "data": { "editable": "false" },
+                            "label": "My Watch Matters webhook"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTHOOK__",
+                        "type": "hook:clio-manage5",
+                        "label": "Webhook",
+                        "required": true
+                    }
+                ]
+            }
+        },
+        {
+            "id": 14,
+            "module": "clio-manage:getContact",
+            "version": 1,
+            "parameters": {
+                "__IMTCONN__": 7109790
+            },
+            "mapper": {
+                "id": "{{1.data.client.id}}"
+            },
+            "metadata": {
+                "designer": { "x": 210, "y": 0, "name": "Get Client Contact" },
+                "restore": {
+                    "expect": { "id": { "mode": "edit" } },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": { "scoped": "true", "connection": "clio-manage" },
+                            "label": "My Clio Manage connection (Manaknight Digital)"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:clio-manage",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "mode": "edit",
+                        "name": "id",
+                        "type": "select",
+                        "label": "Contact ID",
+                        "required": true
+                    }
+                ]
+            }
+        },
+        {
+            "id": 15,
+            "module": "clio-manage:makeApiCall",
+            "version": 1,
+            "parameters": {
+                "__IMTCONN__": 7109790
+            },
+            "mapper": {
+                "url": "/api/v4/relationships.json?matter_id={{1.data.id}}&fields=id,description,contact{id,name,type,primary_email_address}",
+                "method": "GET",
+                "headers": []
+            },
+            "metadata": {
+                "designer": { "x": 510, "y": 0, "name": "Get Related Parties" },
+                "restore": {
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "label": "My Clio Manage connection (Manaknight Digital)",
+                            "data": { "scoped": "true", "connection": "clio-manage" }
+                        }
+                    },
+                    "expect": {
+                        "method": { "mode": "chose", "label": "GET" },
+                        "headers": { "mode": "chose" },
+                        "qs": { "mode": "chose" }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:clio-manage",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    { "name": "url", "type": "text", "label": "URL", "required": true },
+                    {
+                        "name": "method", "type": "select", "label": "Method", "required": true,
+                        "validate": { "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"] }
+                    },
+                    {
+                        "name": "headers", "type": "array", "label": "Headers",
+                        "spec": [
+                            { "name": "key", "type": "text", "label": "Key" },
+                            { "name": "value", "type": "text", "label": "Value" }
+                        ]
+                    },
+                    {
+                        "name": "qs", "type": "array", "label": "Query String",
+                        "spec": [
+                            { "name": "key", "type": "text", "label": "Key" },
+                            { "name": "value", "type": "text", "label": "Value" }
+                        ]
+                    },
+                    { "name": "body", "type": "any", "label": "Body" }
+                ]
+            }
+        },
+        {
+            "id": 2,
+            "module": "openai-gpt-3:CreateCompletion",
+            "version": 1,
+            "parameters": {
+                "__IMTCONN__": 7110965
+            },
+            "mapper": {
+                "model": "gpt-4o-mini",
+                "top_p": "1",
+                "select": "chat",
+                "messages": [
+                    {
+                        "role": "system",
+                        "content": "You are a legal assistant for a law firm's time tracking system.\n\nYou will receive matter information and related party data from Clio.\n\nGenerate a JSON object with:\n1. practiceArea: Short classification (e.g. \"Family Law - Divorce\")\n2. tags: Array of tag objects for WiseTime time tracking\n\nTag rules:\n- NEVER create numeric-only tags (no \"00001\", \"0002\")\n- NEVER create tags shorter than 3 characters\n- Every tag must be a real name, identifier, or phrase lawyers see in daily work\n- Create tags for: client names, matter names, party names (plaintiffs, defendants), opposing counsel names, opposing counsel emails, court case numbers, meaningful abbreviations\n- Each tag: {name, description, externalId}\n\nOutput ONLY valid JSON.\n\nExample:\n{\"practiceArea\": \"Civil Litigation\", \"tags\": [{\"name\": \"Jason Brooks\", \"description\": \"Client\", \"externalId\": \"client-123\"}, {\"name\": \"24-CV-10392\", \"description\": \"Court Case Number\", \"externalId\": \"court-123\"}]}"
+                    },
+                    {
+                        "role": "user",
+                        "content": "MATTER:\n- Name: {{1.data.description}}\n- Display Number: {{1.data.display_number}}\n- Matter ID: {{1.data.id}}\n- Client: {{1.data.client.name}}\n- Client ID: {{1.data.client.id}}\n- Client Email: {{14.primary_email_address}}\n- Client Phone: {{14.primary_phone_number}}\n\nRELATED PARTIES:\n{{15.body}}\n\nGenerate ALL appropriate tags. NO numeric-only tags.",
+                        "imageDetail": "auto"
+                    }
+                ],
+                "max_tokens": "2048",
+                "temperature": "0.2",
+                "n_completions": "1",
+                "response_format": "json_object"
+            },
+            "metadata": {
+                "designer": { "x": 810, "y": 0, "name": "AI: Extract Tags + Classify" },
+                "restore": {
+                    "expect": {
+                        "stop": { "mode": "chose" },
+                        "model": { "mode": "chose", "label": "gpt-4o-mini" },
+                        "select": { "label": "Create a Chat Completion (GPT and o1 models)" },
+                        "messages": {
+                            "mode": "chose",
+                            "items": [
+                                { "role": { "mode": "chose", "label": "Developer / System" } },
+                                { "role": { "mode": "chose", "label": "User" }, "imageDetail": { "mode": "chose", "label": "Auto" }, "imageInputType": { "mode": "chose", "label": "Empty" } }
+                            ]
+                        },
+                        "logit_bias": { "mode": "chose" },
+                        "tool_choice": { "mode": "chose", "label": "Empty" },
+                        "response_format": { "mode": "chose", "label": "JSON Object" },
+                        "additionalParameters": { "mode": "chose" }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": { "scoped": "true", "connection": "openai-gpt-3" },
+                            "label": "My AI Lawyer"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:openai-gpt-3",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ]
+            }
+        },
+        {
+            "id": 3,
+            "module": "airtable:ActionCreateRecord",
+            "version": 3,
+            "parameters": {
+                "__IMTCONN__": 7110506
+            },
+            "mapper": {
+                "base": "appDYKixvQXvSMp1w",
+                "table": "tblIvd8H2WFE7IO7A",
+                "record": {
+                    "fld7ZH5XvesB5ImmG": "{{1.data.description}}",
+                    "fldz4H4Q9Kimt2ZjA": "{{1.data.id}}",
+                    "fldlQI8CjUbLlmPJa": "{{1.data.display_number}}",
+                    "fldwKL6qZcXCNAvLv": "{{1.data.client.name}}",
+                    "fldAG9GIZbWhoNXZA": "{{14.primary_email_address}}",
+                    "fldIZHEsyIJa4e1Bv": "{{14.primary_phone_number}}",
+                    "fld6wO9O96xwVuQ7z": "{{2.result}}",
+                    "fldCHJvZ0Zi1dNzxn": "{{1.data.client.name}} - {{1.data.description}}"
+                },
+                "typecast": true,
+                "useColumnId": false
+            },
+            "metadata": {
+                "designer": { "x": 1110, "y": 0, "name": "Save to Airtable" },
+                "restore": {
+                    "expect": {
+                        "base": { "label": "Legal Automation Hub" },
+                        "table": { "label": "Table 1" },
+                        "typecast": { "mode": "chose" },
+                        "useColumnId": { "mode": "chose" }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": { "scoped": "true", "connection": "airtable3" },
+                            "label": "My Legal Data (User ID: usrUXrnwTjd0qtn0T)"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:airtable3,airtable2",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ]
+            }
+        },
+        {
+            "id": 6,
+            "module": "builtin:BasicRouter",
+            "version": 1,
+            "mapper": null,
+            "metadata": { "designer": { "x": 1410, "y": 0 } },
+            "routes": [
+                {
+                    "flow": [
+                        {
+                            "id": 7,
+                            "module": "json:ParseJSON",
+                            "version": 1,
+                            "parameters": {},
+                            "mapper": { "json": "{{2.result}}" },
+                            "metadata": { "designer": { "x": 1710, "y": -200, "name": "Parse AI JSON" } }
+                        },
+                        {
+                            "id": 8,
+                            "module": "builtin:BasicFeeder",
+                            "version": 1,
+                            "parameters": {},
+                            "mapper": { "array": "{{7.tags}}" },
+                            "metadata": { "designer": { "x": 2010, "y": -200, "name": "Iterator: Each Tag" } }
+                        },
+                        {
+                            "id": 9,
+                            "module": "http:MakeRequest",
+                            "version": 4,
+                            "parameters": { "authenticationType": "noAuth" },
+                            "mapper": {
+                                "url": "https://wisetime.com/connect/api/tag",
+                                "method": "post",
+                                "headers": [{ "name": "x-api-key", "value": "REDACTED_WISETIME_API_KEY" }],
+                                "contentType": "json",
+                                "inputMethod": "jsonString",
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "allowRedirects": true,
+                                "stopOnHttpError": false,
+                                "jsonStringBodyContent": "{\"name\": \"{{8.name}}\", \"description\": \"{{8.description}} | Matter: {{1.data.description}} | ID: {{1.data.id}}\", \"externalId\": \"{{8.externalId}}\", \"additionalKeywords\": [\"{{1.data.id}}\", \"matters/{{1.data.id}}\"]}",
+                                "requestCompressedContent": false
+                            },
+                            "metadata": {
+                                "designer": { "x": 2310, "y": -200, "name": "Create WiseTime Tag (AI)" },
+                                "restore": {
+                                    "expect": {
+                                        "method": { "mode": "chose", "label": "POST" },
+                                        "headers": { "mode": "chose", "items": [null] },
+                                        "contentType": { "label": "application/json" },
+                                        "inputMethod": { "label": "JSON string" },
+                                        "shareCookies": { "mode": "chose" },
+                                        "parseResponse": { "mode": "chose" },
+                                        "allowRedirects": { "mode": "chose" },
+                                        "stopOnHttpError": { "mode": "chose" },
+                                        "requestCompressedContent": { "mode": "chose" }
+                                    },
+                                    "parameters": { "authenticationType": { "label": "No authentication" } }
+                                },
+                                "parameters": [{ "name": "authenticationType", "type": "select", "label": "Authentication type", "required": true, "validate": { "enum": ["noAuth"] } }]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "flow": [
+                        {
+                            "id": 4,
+                            "module": "http:MakeRequest",
+                            "version": 4,
+                            "parameters": { "authenticationType": "noAuth" },
+                            "mapper": {
+                                "url": "https://wisetime.com/connect/api/tag",
+                                "method": "post",
+                                "headers": [{ "name": "x-api-key", "value": "REDACTED_WISETIME_API_KEY" }],
+                                "contentType": "json",
+                                "inputMethod": "jsonString",
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "allowRedirects": true,
+                                "stopOnHttpError": false,
+                                "jsonStringBodyContent": "{\"name\": \"{{1.data.client.name}}\", \"description\": \"Client Name | Matter: {{1.data.description}}\", \"externalId\": \"clio-client-{{1.data.client.id}}-matter-{{1.data.id}}\", \"additionalKeywords\": [\"{{1.data.id}}\", \"{{14.primary_email_address}}\"]}",
+                                "requestCompressedContent": false
+                            },
+                            "metadata": { "designer": { "x": 1710, "y": 200, "name": "Tag: Client Name" },
+                                "restore": { "expect": { "method": { "mode": "chose", "label": "POST" }, "headers": { "mode": "chose", "items": [null] }, "contentType": { "label": "application/json" }, "inputMethod": { "label": "JSON string" }, "shareCookies": { "mode": "chose" }, "parseResponse": { "mode": "chose" }, "allowRedirects": { "mode": "chose" }, "stopOnHttpError": { "mode": "chose" }, "requestCompressedContent": { "mode": "chose" } }, "parameters": { "authenticationType": { "label": "No authentication" } } },
+                                "parameters": [{ "name": "authenticationType", "type": "select", "label": "Authentication type", "required": true, "validate": { "enum": ["noAuth"] } }]
+                            }
+                        },
+                        {
+                            "id": 5,
+                            "module": "http:MakeRequest",
+                            "version": 4,
+                            "parameters": { "authenticationType": "noAuth" },
+                            "mapper": {
+                                "url": "https://wisetime.com/connect/api/tag",
+                                "method": "post",
+                                "headers": [{ "name": "x-api-key", "value": "REDACTED_WISETIME_API_KEY" }],
+                                "contentType": "json",
+                                "inputMethod": "jsonString",
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "allowRedirects": true,
+                                "stopOnHttpError": false,
+                                "jsonStringBodyContent": "{\"name\": \"{{1.data.client.name}} - {{1.data.description}}\", \"description\": \"Compound Tag (Client + Matter)\", \"externalId\": \"clio-compound-{{1.data.id}}\", \"additionalKeywords\": [\"matters/{{1.data.id}}\", \"{{1.data.display_number}}\"]}",
+                                "requestCompressedContent": false
+                            },
+                            "metadata": { "designer": { "x": 2010, "y": 200, "name": "Tag: Client + Matter" },
+                                "restore": { "expect": { "method": { "mode": "chose", "label": "POST" }, "headers": { "mode": "chose", "items": [null] }, "contentType": { "label": "application/json" }, "inputMethod": { "label": "JSON string" }, "shareCookies": { "mode": "chose" }, "parseResponse": { "mode": "chose" }, "allowRedirects": { "mode": "chose" }, "stopOnHttpError": { "mode": "chose" }, "requestCompressedContent": { "mode": "chose" } }, "parameters": { "authenticationType": { "label": "No authentication" } } },
+                                "parameters": [{ "name": "authenticationType", "type": "select", "label": "Authentication type", "required": true, "validate": { "enum": ["noAuth"] } }]
+                            }
+                        },
+                        {
+                            "id": 10,
+                            "module": "http:MakeRequest",
+                            "version": 4,
+                            "parameters": { "authenticationType": "noAuth" },
+                            "mapper": {
+                                "url": "https://wisetime.com/connect/api/tag",
+                                "method": "post",
+                                "headers": [{ "name": "x-api-key", "value": "REDACTED_WISETIME_API_KEY" }],
+                                "contentType": "json",
+                                "inputMethod": "jsonString",
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "allowRedirects": true,
+                                "stopOnHttpError": false,
+                                "jsonStringBodyContent": "{\"name\": \"{{1.data.display_number}}\", \"description\": \"Matter Number | {{1.data.client.name}} - {{1.data.description}}\", \"externalId\": \"clio-display-{{1.data.id}}\", \"additionalKeywords\": [\"matters/{{1.data.id}}\", \"app.clio.com/nc/#/matters/{{1.data.id}}\"]}",
+                                "requestCompressedContent": false
+                            },
+                            "metadata": { "designer": { "x": 2310, "y": 200, "name": "Tag: Matter Display #" },
+                                "restore": { "expect": { "method": { "mode": "chose", "label": "POST" }, "headers": { "mode": "chose", "items": [null] }, "contentType": { "label": "application/json" }, "inputMethod": { "label": "JSON string" }, "shareCookies": { "mode": "chose" }, "parseResponse": { "mode": "chose" }, "allowRedirects": { "mode": "chose" }, "stopOnHttpError": { "mode": "chose" }, "requestCompressedContent": { "mode": "chose" } }, "parameters": { "authenticationType": { "label": "No authentication" } } },
+                                "parameters": [{ "name": "authenticationType", "type": "select", "label": "Authentication type", "required": true, "validate": { "enum": ["noAuth"] } }]
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "metadata": {
+        "instant": true,
+        "version": 1,
+        "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "slots": null,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false,
+            "freshVariables": false
+        },
+        "designer": { "orphans": [] },
+        "zone": "us2.make.com",
+        "notes": [
+            {
+                "id": 1,
+                "text": "PHASE 1 REBUILT - Rich Tag Automation\n\nPROBLEMS FIXED:\n❌ OLD: Only 2 tags (numeric ID + compound) — useless\n❌ OLD: Numeric-only tags (00001) causing cross-matter contamination\n❌ OLD: Airtable used wrong mapping (choices[].message.content)\n❌ OLD: No party extraction, no counsel, no emails, no court numbers\n\n✅ NEW FLOW:\n1. Watch Matters (Trigger)\n2. Get Client Contact (email + phone)\n3. Get Related Parties via API (plaintiffs, defendants, counsel)\n4. OpenAI: Extract ALL tags as JSON + classify practice area\n5. Airtable: Store matter (uses {{2.result}} — FIXED)\n6. ROUTER:\n   PATH A → Parse JSON → Iterator → Create each AI tag in WiseTime\n   PATH B → 3 Guaranteed Tags: Client Name, Client+Matter, Display Number\n\nTAG TYPES:\n• Client Name (guaranteed)\n• Client + Matter compound (guaranteed)\n• Matter Display Number (guaranteed, with URL matching)\n• Plaintiff names (AI-extracted)\n• Defendant names (AI-extracted)\n• Opposing counsel names (AI-extracted)\n• Opposing counsel emails (AI-extracted, VERY HIGH accuracy)\n• Court case numbers (AI-extracted)\n• Abbreviations/acronyms (AI-extracted)"
+            }
+        ]
+    }
+}

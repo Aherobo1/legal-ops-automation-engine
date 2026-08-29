@@ -1,0 +1,38 @@
+# Environment / secrets
+.env
+.env.*
+*.env
+env.json
+tokens.json
+webhook-secrets.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+venv/
+.venv/
+
+# Node
+node_modules/
+package-lock.json
+yarn.lock
+npm-debug.log*
+
+# Uploads / runtime data
+uploads/
+tmp/
+temp/
+logs/
+*.log
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store

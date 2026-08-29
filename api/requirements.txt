@@ -1,0 +1,12 @@
+flask
+flask-cors
+openai
+pdfplumber
+requests
+python-dotenv
+gunicorn
+flasgger
+python-docx
+pytesseract
+Pillow
+holidays

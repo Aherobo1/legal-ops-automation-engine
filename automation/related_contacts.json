@@ -1,0 +1,174 @@
+{
+  "data": [
+    {
+      "id": 0,
+      "contact_id": 0,
+      "name": "string",
+      "first_name": "string",
+      "middle_name": "string",
+      "last_name": "string",
+      "type": "Company",
+      "created_at": "2019-08-24T14:15:22Z",
+      "updated_at": "2019-08-24T14:15:22Z",
+      "prefix": "string",
+      "title": "string",
+      "initials": "string",
+      "is_matter_client": true,
+      "primary_email_address": "string",
+      "primary_phone_number": "string",
+      "client_connect_user_id": 0,
+      "avatar": {
+        "id": 0,
+        "etag": "string",
+        "created_at": "2019-08-24T14:15:22Z",
+        "updated_at": "2019-08-24T14:15:22Z",
+        "url": "string",
+        "_destroy": true
+      },
+      "company": {
+        "id": 0,
+        "etag": "string",
+        "name": "string",
+        "first_name": "string",
+        "middle_name": "string",
+        "last_name": "string",
+        "date_of_birth": "2019-08-24",
+        "type": "Company",
+        "created_at": "2019-08-24T14:15:22Z",
+        "updated_at": "2019-08-24T14:15:22Z",
+        "prefix": "string",
+        "title": "string",
+        "initials": "string",
+        "clio_connect_email": "string",
+        "locked_clio_connect_email": true,
+        "client_connect_user_id": 0,
+        "primary_email_address": "string",
+        "secondary_email_address": "string",
+        "primary_phone_number": "string",
+        "secondary_phone_number": "string",
+        "ledes_client_id": "string",
+        "has_clio_for_clients_permission": true,
+        "is_client": true,
+        "is_clio_for_client_user": true,
+        "is_co_counsel": true,
+        "is_bill_recipient": true,
+        "sales_tax_number": "string",
+        "currency": {}
+      },
+      "primary_address": {
+        "id": 0,
+        "etag": "string",
+        "street": "string",
+        "city": "string",
+        "province": "string",
+        "postal_code": "string",
+        "country": "string",
+        "name": "Work",
+        "created_at": "2019-08-24T14:15:22Z",
+        "updated_at": "2019-08-24T14:15:22Z",
+        "primary": true
+      },
+      "primary_web_site": {
+        "id": 0,
+        "etag": "string",
+        "address": "string",
+        "name": "Work",
+        "default_web_site": true,
+        "created_at": "2019-08-24T14:15:22Z",
+        "updated_at": "2019-08-24T14:15:22Z"
+      },
+      "secondary_address": {
+        "id": 0,
+        "etag": "string",
+        "street": "string",
+        "city": "string",
+        "province": "string",
+        "postal_code": "string",
+        "country": "string",
+        "name": "Work",
+        "created_at": "2019-08-24T14:15:22Z",
+        "updated_at": "2019-08-24T14:15:22Z",
+        "primary": true
+      },
+      "secondary_web_site": {
+        "id": 0,
+        "etag": "string",
+        "address": "string",
+        "name": "Work",
+        "default_web_site": true,
+        "created_at": "2019-08-24T14:15:22Z",
+        "updated_at": "2019-08-24T14:15:22Z"
+      },
+      "addresses": [
+        {
+          "id": 0,
+          "etag": "string",
+          "street": "string",
+          "city": "string",
+          "province": "string",
+          "postal_code": "string",
+          "country": "string",
+          "name": "Work",
+          "created_at": "2019-08-24T14:15:22Z",
+          "updated_at": "2019-08-24T14:15:22Z",
+          "primary": true
+        }
+      ],
+      "custom_field_values": [
+        {
+          "id": "string",
+          "etag": "string",
+          "field_name": "string",
+          "created_at": "2019-08-24T14:15:22Z",
+          "updated_at": "2019-08-24T14:15:22Z",
+          "field_type": "checkbox",
+          "field_required": true,
+          "field_displayed": true,
+          "field_display_order": 0,
+          "value": "string",
+          "soft_deleted": true
+        }
+      ],
+      "email_addresses": [
+        {
+          "id": 0,
+          "etag": "string",
+          "address": "string",
+          "name": "string",
+          "primary": true,
+          "created_at": "2019-08-24T14:15:22Z",
+          "updated_at": "2019-08-24T14:15:22Z"
+        }
+      ],
+      "phone_numbers": [
+        {
+          "id": 0,
+          "etag": "string",
+          "number": "string",
+          "name": "Work",
+          "primary": true,
+          "created_at": "2019-08-24T14:15:22Z",
+          "updated_at": "2019-08-24T14:15:22Z"
+        }
+      ],
+      "web_sites": [
+        {
+          "id": 0,
+          "etag": "string",
+          "address": "string",
+          "name": "Work",
+          "default_web_site": true,
+          "created_at": "2019-08-24T14:15:22Z",
+          "updated_at": "2019-08-24T14:15:22Z"
+        }
+      ],
+      "relationship": {
+        "id": 0,
+        "etag": "string",
+        "description": "string",
+        "created_at": "2019-08-24T14:15:22Z",
+        "updated_at": "2019-08-24T14:15:22Z"
+      }
+    }
+  ]
+}

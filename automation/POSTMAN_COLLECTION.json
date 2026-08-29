@@ -1,0 +1,441 @@
+{
+  "info": {
+    "name": "Guilmette Henderson - Clio Integration",
+    "description": "Complete API documentation for Guilmette Henderson Clio webhook integration and automation backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "apiPrefix",
+      "value": "/v3/api/guilmettehenderson",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Webhook Management",
+      "description": "Endpoints for managing Clio webhooks",
+      "item": [
+        {
+          "name": "Create Webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}{{apiPrefix}}/webhooks/create",
+              "host": ["{{baseUrl}}"],
+              "path": ["v3", "api", "guilmettehenderson", "webhooks", "create"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://your-domain.com/api/guilmettehenderson/webhook/clio\",\n  \"events\": [\"created\", \"updated\"],\n  \"model\": \"Document\",\n  \"expires_at\": \"2026-12-31T23:59:59Z\"\n}"
+            },
+            "description": "Create a new webhook in Clio for receiving events"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"success\": true,\n  \"message\": \"Webhook created successfully\",\n  \"data\": {\n    \"id\": \"12345\",\n    \"url\": \"https://your-domain.com/api/guilmettehenderson/webhook/clio\",\n    \"events\": [\"created\", \"updated\"],\n    \"model\": \"Document\",\n    \"status\": \"active\",\n    \"expires_at\": \"2026-12-31T23:59:59Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Single Webhook",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{apiPrefix}}/webhooks/:webhookId",
+              "host": ["{{baseUrl}}"],
+              "path": ["v3", "api", "guilmettehenderson", "webhooks", ":webhookId"],
+              "variable": [
+                {
+                  "key": "webhookId",
+                  "value": "4324120",
+                  "description": "The webhook ID"
+                }
+              ]
+            },
+            "description": "Get full details of a single webhook including shared_secret"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"4324120\",\n    \"url\": \"https://your-domain.com/api/guilmettehenderson/webhook/clio\",\n    \"model\": \"Document\",\n    \"events\": [\"created\", \"updated\"],\n    \"status\": \"active\",\n    \"expires_at\": \"2026-12-31T23:59:59Z\",\n    \"shared_secret\": \"abc123xyz789...\",\n    \"fields\": [\"id\", \"name\", \"matter\"]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "List All Webhooks (Basic)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{apiPrefix}}/webhooks/all",
+              "host": ["{{baseUrl}}"],
+              "path": ["v3", "api", "guilmettehenderson", "webhooks", "all"]
+            },
+            "description": "Get a basic list of all webhooks (fast)"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"count\": 2,\n  \"detailed\": false,\n  \"data\": [\n    {\n      \"id\": \"12345\",\n      \"url\": \"https://your-domain.com/webhook/clio\",\n      \"model\": \"Document\",\n      \"events\": [\"created\", \"updated\"],\n      \"status\": \"active\",\n      \"expires_at\": \"2026-12-31T23:59:59Z\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "List All Webhooks (Detailed)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{apiPrefix}}/webhooks/all?detailed=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["v3", "api", "guilmettehenderson", "webhooks", "all"],
+              "query": [
+                {
+                  "key": "detailed",
+                  "value": "true",
+                  "description": "Fetch full details for each webhook (slower but includes shared_secret)"
+                }
+              ]
+            },
+            "description": "Get detailed information for all webhooks including shared_secret (slower)"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"count\": 2,\n  \"detailed\": true,\n  \"data\": [\n    {\n      \"id\": \"12345\",\n      \"url\": \"https://your-domain.com/webhook/clio\",\n      \"model\": \"Document\",\n      \"events\": [\"created\", \"updated\"],\n      \"status\": \"active\",\n      \"expires_at\": \"2026-12-31T23:59:59Z\",\n      \"shared_secret\": \"abc123xyz789...\",\n      \"fields\": [\"id\", \"name\", \"matter\"]\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Webhook",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}{{apiPrefix}}/webhooks/:webhookId",
+              "host": ["{{baseUrl}}"],
+              "path": ["v3", "api", "guilmettehenderson", "webhooks", ":webhookId"],
+              "variable": [
+                {
+                  "key": "webhookId",
+                  "value": "12345",
+                  "description": "The webhook ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"events\": [\"created\", \"updated\", \"deleted\"],\n  \"url\": \"https://new-domain.com/webhook/clio\"\n}"
+            },
+            "description": "Update webhook configuration"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"Webhook updated successfully\",\n  \"data\": {\n    \"id\": \"12345\",\n    \"url\": \"https://new-domain.com/webhook/clio\",\n    \"events\": [\"created\", \"updated\", \"deleted\"],\n    \"model\": \"Document\",\n    \"status\": \"active\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Webhook",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{apiPrefix}}/webhooks/:webhookId",
+              "host": ["{{baseUrl}}"],
+              "path": ["v3", "api", "guilmettehenderson", "webhooks", ":webhookId"],
+              "variable": [
+                {
+                  "key": "webhookId",
+                  "value": "12345",
+                  "description": "The webhook ID"
+                }
+              ]
+            },
+            "description": "Delete a webhook from Clio"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"Webhook deleted successfully\",\n  \"webhook_id\": \"12345\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Extend Webhook Expiry",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}{{apiPrefix}}/webhooks/:webhookId/extend",
+              "host": ["{{baseUrl}}"],
+              "path": ["v3", "api", "guilmettehenderson", "webhooks", ":webhookId", "extend"],
+              "variable": [
+                {
+                  "key": "webhookId",
+                  "value": "12345",
+                  "description": "The webhook ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"days\": 60\n}"
+            },
+            "description": "Extend webhook expiration date"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"Webhook expiry extended by 60 days\",\n  \"data\": {\n    \"id\": \"12345\",\n    \"url\": \"https://your-domain.com/webhook/clio\",\n    \"expires_at\": \"2026-04-10T12:00:00Z\",\n    \"status\": \"active\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Bulk Create Webhooks",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}{{apiPrefix}}/webhooks/bulk-create",
+              "host": ["{{baseUrl}}"],
+              "path": ["v3", "api", "guilmettehenderson", "webhooks", "bulk-create"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://your-domain.com/api/guilmettehenderson/webhook/clio\",\n  \"expires_at\": \"2026-12-31T23:59:59Z\",\n  \"models\": [\n    {\n      \"model\": \"Document\",\n      \"events\": [\"created\", \"updated\"]\n    },\n    {\n      \"model\": \"Matter\",\n      \"events\": [\"created\", \"updated\"]\n    },\n    {\n      \"model\": \"Contact\",\n      \"events\": [\"created\", \"updated\"]\n    }\n  ]\n}"
+            },
+            "description": "Create multiple webhooks at once for different models"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"Created 3 webhooks, 0 failed\",\n  \"created\": [\n    {\"model\": \"Document\", \"webhook_id\": \"12345\", \"success\": true},\n    {\"model\": \"Matter\", \"webhook_id\": \"12346\", \"success\": true},\n    {\"model\": \"Contact\", \"webhook_id\": \"12347\", \"success\": true}\n  ],\n  \"failed\": []\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Webhook Receiver",
+      "description": "Endpoints for receiving and managing webhooks from Clio",
+      "item": [
+        {
+          "name": "Receive Clio Webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-hook-secret",
+                "value": "your_webhook_secret",
+                "description": "Sent on first webhook verification"
+              },
+              {
+                "key": "x-hook-signature",
+                "value": "hmac_signature",
+                "description": "HMAC signature for verification"
+              },
+              {
+                "key": "x-hook-model",
+                "value": "Document",
+                "description": "The Clio model"
+              },
+              {
+                "key": "x-hook-action",
+                "value": "created",
+                "description": "The action (created, updated, deleted)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}{{apiPrefix}}/webhook/clio",
+              "host": ["{{baseUrl}}"],
+              "path": ["v3", "api", "guilmettehenderson", "webhook", "clio"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"id\": \"123456\",\n    \"name\": \"example-document.pdf\"\n  },\n  \"meta\": {\n    \"webhook_id\": \"4324120\",\n    \"model\": \"Document\",\n    \"event\": \"created\"\n  }\n}"
+            },
+            "description": "Receives webhook events from Clio. Automatically updates document names with matter IDs."
+          },
+          "response": [
+            {
+              "name": "Verification",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"message\": \"Webhook verified\",\n  \"webhook_id\": \"4324120\"\n}"
+            },
+            {
+              "name": "Event Received",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"message\": \"Webhook received\",\n  \"received_at\": \"2026-02-09T12:30:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Manual Webhook Registration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}{{apiPrefix}}/webhooks/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["v3", "api", "guilmettehenderson", "webhooks", "register"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"webhook_id\": \"12345\",\n  \"secret\": \"your-webhook-secret-here\"\n}"
+            },
+            "description": "Manually register a webhook secret for verification"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"message\": \"Webhook registered successfully\",\n  \"webhook_id\": \"12345\",\n  \"total_webhooks\": 3\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Registered Webhooks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{apiPrefix}}/webhooks/list",
+              "host": ["{{baseUrl}}"],
+              "path": ["v3", "api", "guilmettehenderson", "webhooks", "list"]
+            },
+            "description": "List locally stored webhook secrets"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"count\": 2,\n  \"webhooks\": [\n    {\"webhook_id\": \"12345\", \"verified\": true},\n    {\"webhook_id\": \"12346\", \"verified\": true}\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "OAuth",
+      "description": "OAuth authentication endpoints",
+      "item": [
+        {
+          "name": "OAuth Callback",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{apiPrefix}}/oauth/callback?code=authorization_code_here",
+              "host": ["{{baseUrl}}"],
+              "path": ["v3", "api", "guilmettehenderson", "oauth", "callback"],
+              "query": [
+                {
+                  "key": "code",
+                  "value": "authorization_code_here",
+                  "description": "Authorization code from Clio"
+                }
+              ]
+            },
+            "description": "OAuth callback endpoint - automatically exchanges authorization code for tokens"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"message\": \"Authorization successful\",\n  \"expires_in\": 7200\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Health Check",
+      "description": "System health and status endpoints",
+      "item": [
+        {
+          "name": "Clio Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{apiPrefix}}/health/clio",
+              "host": ["{{baseUrl}}"],
+              "path": ["v3", "api", "guilmettehenderson", "health", "clio"]
+            },
+            "description": "Check service health and connection status"
+          },
+          "response": [
+            {
+              "name": "Healthy",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"healthy\",\n  \"activeWebhooks\": 3,\n  \"hasAccessToken\": true,\n  \"timestamp\": \"2026-02-09T12:30:00.000Z\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

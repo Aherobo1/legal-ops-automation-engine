@@ -1,0 +1,382 @@
+{
+  "data": {
+    "id": 0,
+    "etag": "string",
+    "name": "string",
+    "first_name": "string",
+    "middle_name": "string",
+    "last_name": "string",
+    "date_of_birth": "2019-08-24",
+    "type": "Company",
+    "created_at": "2019-08-24T14:15:22Z",
+    "updated_at": "2019-08-24T14:15:22Z",
+    "prefix": "string",
+    "title": "string",
+    "initials": "string",
+    "clio_connect_email": "string",
+    "locked_clio_connect_email": true,
+    "client_connect_user_id": 0,
+    "primary_email_address": "string",
+    "secondary_email_address": "string",
+    "primary_phone_number": "string",
+    "secondary_phone_number": "string",
+    "ledes_client_id": "string",
+    "has_clio_for_clients_permission": true,
+    "is_client": true,
+    "is_clio_for_client_user": true,
+    "is_co_counsel": true,
+    "is_bill_recipient": true,
+    "sales_tax_number": "string",
+    "currency": {
+      "id": 0,
+      "etag": "string",
+      "code": "string",
+      "sign": "string",
+      "created_at": "2019-08-24T14:15:22Z",
+      "updated_at": "2019-08-24T14:15:22Z"
+    },
+    "activity_rates": [
+      {
+        "id": 0,
+        "etag": "string",
+        "rate": 0.1,
+        "flat_rate": true,
+        "created_at": "2019-08-24T14:15:22Z",
+        "updated_at": "2019-08-24T14:15:22Z",
+        "contact_id": 0,
+        "co_counsel_contact_id": 0
+      }
+    ],
+    "addresses": [
+      {
+        "id": 0,
+        "etag": "string",
+        "street": "string",
+        "city": "string",
+        "province": "string",
+        "postal_code": "string",
+        "country": "string",
+        "name": "Work",
+        "created_at": "2019-08-24T14:15:22Z",
+        "updated_at": "2019-08-24T14:15:22Z",
+        "primary": true
+      }
+    ],
+    "custom_field_values": [
+      {
+        "id": "string",
+        "etag": "string",
+        "field_name": "string",
+        "created_at": "2019-08-24T14:15:22Z",
+        "updated_at": "2019-08-24T14:15:22Z",
+        "field_type": "checkbox",
+        "field_required": true,
+        "field_displayed": true,
+        "field_display_order": 0,
+        "value": "string",
+        "soft_deleted": true,
+        "custom_field": {
+          "id": 0,
+          "etag": "string",
+          "created_at": "2019-08-24T14:15:22Z",
+          "updated_at": "2019-08-24T14:15:22Z",
+          "name": "string",
+          "parent_type": "Contact",
+          "field_type": "checkbox",
+          "displayed": true,
+          "deleted": true,
+          "required": true,
+          "display_order": 0,
+          "picklist_options": [
+            {
+              "id": 0,
+              "etag": "string",
+              "created_at": "2019-08-24T14:15:22Z",
+              "updated_at": "2019-08-24T14:15:22Z",
+              "option": "string",
+              "deleted_at": "2019-08-24T14:15:22Z"
+            }
+          ]
+        },
+        "picklist_option": {
+          "id": 0,
+          "etag": "string",
+          "created_at": "2019-08-24T14:15:22Z",
+          "updated_at": "2019-08-24T14:15:22Z",
+          "option": "string",
+          "deleted_at": "2019-08-24T14:15:22Z"
+        },
+        "matter": {
+          "id": 0,
+          "display_number": "string"
+        },
+        "contact": {
+          "id": 0,
+          "etag": "string",
+          "name": "string",
+          "first_name": "string",
+          "middle_name": "string",
+          "last_name": "string",
+          "date_of_birth": "2019-08-24",
+          "type": "Company",
+          "created_at": "2019-08-24T14:15:22Z",
+          "updated_at": "2019-08-24T14:15:22Z",
+          "prefix": "string",
+          "title": "string",
+          "initials": "string",
+          "clio_connect_email": "string",
+          "locked_clio_connect_email": true,
+          "client_connect_user_id": 0,
+          "primary_email_address": "string",
+          "secondary_email_address": "string",
+          "primary_phone_number": "string",
+          "secondary_phone_number": "string",
+          "ledes_client_id": "string",
+          "has_clio_for_clients_permission": true,
+          "is_client": true,
+          "is_clio_for_client_user": true,
+          "is_co_counsel": true,
+          "is_bill_recipient": true,
+          "sales_tax_number": "string",
+          "currency": {}
+        }
+      }
+    ],
+    "custom_field_set_associations": [
+      {
+        "id": 0,
+        "etag": "string",
+        "display_order": 0,
+        "created_at": "2019-08-24T14:15:22Z",
+        "updated_at": "2019-08-24T14:15:22Z"
+      }
+    ],
+    "email_addresses": [
+      {
+        "id": 0,
+        "etag": "string",
+        "address": "string",
+        "name": "string",
+        "primary": true,
+        "created_at": "2019-08-24T14:15:22Z",
+        "updated_at": "2019-08-24T14:15:22Z"
+      }
+    ],
+    "instant_messengers": [
+      {
+        "id": 0,
+        "etag": "string",
+        "address": "string",
+        "name": "Work",
+        "created_at": "2019-08-24T14:15:22Z",
+        "updated_at": "2019-08-24T14:15:22Z"
+      }
+    ],
+    "phone_numbers": [
+      {
+        "id": 0,
+        "etag": "string",
+        "number": "string",
+        "name": "Work",
+        "primary": true,
+        "created_at": "2019-08-24T14:15:22Z",
+        "updated_at": "2019-08-24T14:15:22Z"
+      }
+    ],
+    "web_sites": [
+      {
+        "id": 0,
+        "etag": "string",
+        "address": "string",
+        "name": "Work",
+        "default_web_site": true,
+        "created_at": "2019-08-24T14:15:22Z",
+        "updated_at": "2019-08-24T14:15:22Z"
+      }
+    ],
+    "notification_methods": [
+      {
+        "id": 0,
+        "etag": "string",
+        "type": "Email",
+        "email_address": "string",
+        "is_default_email_address": true,
+        "created_at": "2019-08-24T14:15:22Z",
+        "updated_at": "2019-08-24T14:15:22Z"
+      }
+    ],
+    "account_balances": [
+      {
+        "id": 0,
+        "balance": 0.1,
+        "type": "string",
+        "name": "string",
+        "currency_id": 0
+      }
+    ],
+    "related_contacts": [
+      {
+        "id": 0,
+        "etag": "string",
+        "name": "string",
+        "first_name": "string",
+        "middle_name": "string",
+        "last_name": "string",
+        "date_of_birth": "2019-08-24",
+        "type": "Company",
+        "created_at": "2019-08-24T14:15:22Z",
+        "updated_at": "2019-08-24T14:15:22Z",
+        "prefix": "string",
+        "title": "string",
+        "initials": "string",
+        "clio_connect_email": "string",
+        "locked_clio_connect_email": true,
+        "client_connect_user_id": 0,
+        "primary_email_address": "string",
+        "secondary_email_address": "string",
+        "primary_phone_number": "string",
+        "secondary_phone_number": "string",
+        "ledes_client_id": "string",
+        "has_clio_for_clients_permission": true,
+        "is_client": true,
+        "is_clio_for_client_user": true,
+        "is_co_counsel": true,
+        "is_bill_recipient": true,
+        "sales_tax_number": "string",
+        "currency": {}
+      }
+    ],
+    "primary_work_address": {
+      "id": 0,
+      "etag": "string",
+      "street": "string",
+      "city": "string",
+      "province": "string",
+      "postal_code": "string",
+      "country": "string",
+      "name": "Work",
+      "created_at": "2019-08-24T14:15:22Z",
+      "updated_at": "2019-08-24T14:15:22Z",
+      "primary": true
+    },
+    "primary_address": {
+      "id": 0,
+      "etag": "string",
+      "street": "string",
+      "city": "string",
+      "province": "string",
+      "postal_code": "string",
+      "country": "string",
+      "name": "Work",
+      "created_at": "2019-08-24T14:15:22Z",
+      "updated_at": "2019-08-24T14:15:22Z",
+      "primary": true
+    },
+    "secondary_address": {
+      "id": 0,
+      "etag": "string",
+      "street": "string",
+      "city": "string",
+      "province": "string",
+      "postal_code": "string",
+      "country": "string",
+      "name": "Work",
+      "created_at": "2019-08-24T14:15:22Z",
+      "updated_at": "2019-08-24T14:15:22Z",
+      "primary": true
+    },
+    "company": {
+      "id": 0,
+      "etag": "string",
+      "name": "string",
+      "first_name": "string",
+      "middle_name": "string",
+      "last_name": "string",
+      "date_of_birth": "2019-08-24",
+      "type": "Company",
+      "created_at": "2019-08-24T14:15:22Z",
+      "updated_at": "2019-08-24T14:15:22Z",
+      "prefix": "string",
+      "title": "string",
+      "initials": "string",
+      "clio_connect_email": "string",
+      "locked_clio_connect_email": true,
+      "client_connect_user_id": 0,
+      "primary_email_address": "string",
+      "secondary_email_address": "string",
+      "primary_phone_number": "string",
+      "secondary_phone_number": "string",
+      "ledes_client_id": "string",
+      "has_clio_for_clients_permission": true,
+      "is_client": true,
+      "is_clio_for_client_user": true,
+      "is_co_counsel": true,
+      "is_bill_recipient": true,
+      "sales_tax_number": "string",
+      "currency": {}
+    },
+    "avatar": {
+      "id": 0,
+      "etag": "string",
+      "created_at": "2019-08-24T14:15:22Z",
+      "updated_at": "2019-08-24T14:15:22Z",
+      "url": "string",
+      "_destroy": true
+    },
+    "payment_profile": {
+      "id": 0,
+      "etag": "string",
+      "created_at": "2019-08-24T14:15:22Z",
+      "updated_at": "2019-08-24T14:15:22Z",
+      "billing_setting_id": 0,
+      "name": "string",
+      "terms": 0,
+      "discount_rate": 0.1,
+      "discount_period": 0,
+      "interest_rate": 0.1,
+      "interest_period": 0,
+      "interest_type": "simple"
+    },
+    "folder": {
+      "id": 0,
+      "etag": "string",
+      "created_at": "2019-08-24T14:15:22Z",
+      "updated_at": "2019-08-24T14:15:22Z",
+      "deleted_at": "2019-08-24T14:15:22Z",
+      "type": "Folder",
+      "locked": true,
+      "name": "string",
+      "root": true
+    },
+    "co_counsel_rate": {
+      "id": 0,
+      "etag": "string",
+      "rate": 0.1,
+      "flat_rate": true,
+      "created_at": "2019-08-24T14:15:22Z",
+      "updated_at": "2019-08-24T14:15:22Z",
+      "contact_id": 0,
+      "co_counsel_contact_id": 0
+    },
+    "primary_web_site": {
+      "id": 0,
+      "etag": "string",
+      "address": "string",
+      "name": "Work",
+      "default_web_site": true,
+      "created_at": "2019-08-24T14:15:22Z",
+      "updated_at": "2019-08-24T14:15:22Z"
+    },
+    "legal_aid_uk_contact": {
+      "id": 0,
+      "disability": 0,
+      "disability_code": "string",
+      "ethnicity": 0,
+      "ethnicity_title": "string",
+      "financially_eligible": true,
+      "gender": 0,
+      "gender_title": "string",
+      "national_insurance_number": "string"
+    }
+  }
+}

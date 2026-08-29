@@ -1,0 +1,235 @@
+{
+    "name": "Phase 1 - Clio to WiseTime (Airtable Fixed)",
+    "flow": [
+        {
+            "id": 1,
+            "module": "clio-manage:watchMatters",
+            "version": 1,
+            "parameters": {
+                "__IMTHOOK__": 1795402
+            },
+            "mapper": {},
+            "metadata": {
+                "designer": {
+                    "x": 0,
+                    "y": 0
+                },
+                "restore": {
+                    "parameters": {
+                        "__IMTHOOK__": {
+                            "data": {
+                                "editable": "false"
+                            },
+                            "label": "My Watch Matters webhook"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTHOOK__",
+                        "type": "hook:clio-manage5",
+                        "label": "Webhook",
+                        "required": true
+                    }
+                ]
+            }
+        },
+        {
+            "id": 2,
+            "module": "openai-gpt-3:CreateCompletion",
+            "version": 1,
+            "parameters": {
+                "__IMTCONN__": 7110965
+            },
+            "mapper": {
+                "model": "gpt-4o-mini",
+                "top_p": "1",
+                "select": "chat",
+                "messages": [
+                    {
+                        "role": "system",
+                        "content": "Classify this legal matter into a practice area. Reply with ONLY the practice area name, nothing else. Examples: Family Law, Criminal Defense, Real Estate, Personal Injury, Corporate Law, Immigration, Bankruptcy, Estate Planning"
+                    },
+                    {
+                        "role": "user",
+                        "content": "{{1.data.description}}"
+                    }
+                ],
+                "max_tokens": "50",
+                "temperature": "0.1",
+                "n_completions": "1",
+                "response_format": "text"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 300,
+                    "y": 0
+                },
+                "restore": {
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "openai-gpt-3"
+                            },
+                            "label": "My AI Lawyer"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:openai-gpt-3",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ]
+            }
+        },
+        {
+            "id": 3,
+            "module": "airtable:ActionCreateRecord",
+            "version": 3,
+            "parameters": {
+                "__IMTCONN__": 7110506
+            },
+            "mapper": {
+                "base": "appDYKixvQXvSMp1w",
+                "table": "tblIvd8H2WFE7IO7A",
+                "record": {
+                    "fld7ZH5XvesB5ImmG": "{{1.data.description}}",
+                    "fldz4H4Q9Kimt2ZjA": "{{1.data.id}}",
+                    "fldwKL6qZcXCNAvLv": "{{1.data.client.name}}",
+                    "fld6wO9O96xwVuQ7z": "{{2.result}}",
+                    "fldCHJvZ0Zi1dNzxn": "{{1.data.client.name}} - {{1.data.description}}"
+                },
+                "typecast": true,
+                "useColumnId": false
+            },
+            "metadata": {
+                "designer": {
+                    "x": 600,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "base": {
+                            "label": "Legal Automation Hub"
+                        },
+                        "table": {
+                            "label": "Table 1"
+                        },
+                        "typecast": {
+                            "mode": "chose"
+                        },
+                        "useColumnId": {
+                            "mode": "chose"
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "airtable3"
+                            },
+                            "label": "My Legal Data (User ID: usrUXrnwTjd0qtn0T)"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:airtable3,airtable2",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ]
+            }
+        },
+        {
+            "id": 4,
+            "module": "http:MakeRequest",
+            "version": 4,
+            "parameters": {
+                "authenticationType": "noAuth"
+            },
+            "mapper": {
+                "url": "https://wisetime.com/connect/api/tag",
+                "method": "post",
+                "headers": [
+                    {
+                        "name": "x-api-key",
+                        "value": "REDACTED_WISETIME_API_KEY"
+                    }
+                ],
+                "contentType": "json",
+                "inputMethod": "jsonString",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": true,
+                "stopOnHttpError": false,
+                "jsonStringBodyContent": "{\"name\":\"{{1.data.id}}\",\"description\":\"{{1.data.client.name}} - {{1.data.description}}\",\"externalId\":\"clio-{{1.data.id}}\"}",
+                "requestCompressedContent": false
+            },
+            "metadata": {
+                "designer": {
+                    "x": 900,
+                    "y": -75,
+                    "name": "WiseTime Tag 1: Matter ID"
+                }
+            }
+        },
+        {
+            "id": 5,
+            "module": "http:MakeRequest",
+            "version": 4,
+            "parameters": {
+                "authenticationType": "noAuth"
+            },
+            "mapper": {
+                "url": "https://wisetime.com/connect/api/tag",
+                "method": "post",
+                "headers": [
+                    {
+                        "name": "x-api-key",
+                        "value": "REDACTED_WISETIME_API_KEY"
+                    }
+                ],
+                "contentType": "json",
+                "inputMethod": "jsonString",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": true,
+                "stopOnHttpError": false,
+                "jsonStringBodyContent": "{\"name\":\"{{1.data.client.name}} - {{1.data.description}}\",\"description\":\"Matter ID: {{1.data.id}}\",\"externalId\":\"clio-compound-{{1.data.id}}\"}",
+                "requestCompressedContent": false
+            },
+            "metadata": {
+                "designer": {
+                    "x": 900,
+                    "y": 75,
+                    "name": "WiseTime Tag 2: Client + Matter"
+                }
+            }
+        }
+    ],
+    "metadata": {
+        "instant": true,
+        "version": 1,
+        "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false,
+            "freshVariables": false
+        },
+        "designer": {
+            "orphans": []
+        },
+        "zone": "us2.make.com"
+    }
+}
